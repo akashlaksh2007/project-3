@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card card-scan" style="margin-top:30px;">
+
+    <h1 class="glitch-title" style="font-size:22px; letter-spacing:4px;">
+        SYSTEM DASHBOARD
+    </h1>
+
+    <p style="color:#005500; font-size:13px; letter-spacing:2px; margin-bottom:28px;">
+        WELCOME, <span style="color:var(--cyan);">{{ session.get('username')|upper }}</span>
+        &nbsp;|&nbsp; SESSION ACTIVE
+        &nbsp;|&nbsp; <span id="clock" style="color:var(--green);"></span>
+    </p>
+
+    <!-- Stats row -->
+    <div style="display:flex; gap:16px; margin-bottom:32px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:160px; border:1px solid #003300; padding:16px; border-radius:2px;
+                    background:rgba(0,255,65,0.03); text-align:center;">
+            <div style="font-size:11px; color:#004400; letter-spacing:2px; margin-bottom:8px;">ENCRYPTION</div>
+            <div style="font-size:22px; color:var(--green); text-shadow:0 0 10px var(--green);">AES-256</div>
+        </div>
+        <div style="flex:1; min-width:160px; border:1px solid #003300; padding:16px; border-radius:2px;
+                    background:rgba(0,255,65,0.03); text-align:center;">
+            <div style="font-size:11px; color:#004400; letter-spacing:2px; margin-bottom:8px;">ALGORITHM</div>
+            <div style="font-size:22px; color:var(--cyan); text-shadow:0 0 10px var(--cyan);">FERNET</div>
+        </div>
+        <div style="flex:1; min-width:160px; border:1px solid #003300; padding:16px; border-radius:2px;
+                    background:rgba(0,255,65,0.03); text-align:center;">
+            <div style="font-size:11px; color:#004400; letter-spacing:2px; margin-bottom:8px;">STATUS</div>
+            <div style="font-size:22px; color:var(--green); text-shadow:0 0 10px var(--green);">ONLINE</div>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="{{ url_for('generate') }}" class="btn btn-primary">
+            + GENERATE KEY
+        </a>
+        <a href="{{ url_for('view') }}" class="btn btn-info">
+            ⊞ VIEW ALL KEYS
+        </a>
+    </div>
+</div>
+
+<script>
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').textContent =
+            now.toLocaleTimeString('en-US', {hour12: false}) + ' UTC';
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+</script>
+{% endblock %}

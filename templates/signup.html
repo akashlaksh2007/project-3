@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:440px; margin: 50px auto;">
+    <div class="card card-scan">
+
+        <div style="text-align:center; margin-bottom:24px;">
+            <div style="font-size:42px; margin-bottom:8px;">📝</div>
+            <h1 style="text-align:center; font-size:20px; letter-spacing:4px;">NEW USER REGISTRATION</h1>
+            <p style="color:#005500; font-size:12px; letter-spacing:2px; margin-top:6px;">
+                CREATE YOUR SYSTEM CREDENTIALS
+            </p>
+        </div>
+
+        {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" autocomplete="off">
+            <label for="username">// USERNAME <span style="color:#004400;">(min 3 chars)</span></label>
+            <input type="text" id="username" name="username"
+                   placeholder="choose_username" required autofocus minlength="3">
+
+            <label for="password">// PASSWORD <span style="color:#004400;">(min 6 chars)</span></label>
+            <input type="password" id="password" name="password"
+                   placeholder="••••••••••••" required minlength="6">
+
+            <label for="confirm_password">// CONFIRM PASSWORD</label>
+            <input type="password" id="confirm_password" name="confirm_password"
+                   placeholder="••••••••••••" required>
+
+            <button type="submit" class="btn btn-primary"
+                    style="width:100%; padding:13px; font-size:14px; margin-top:4px; letter-spacing:4px;">
+                [ CREATE ACCOUNT ]
+            </button>
+        </form>
+
+        <div style="text-align:center; margin-top:24px; border-top:1px solid #002200; padding-top:18px;">
+            <span style="color:#004400; font-size:12px; letter-spacing:1px;">ALREADY REGISTERED?</span>
+            <a href="{{ url_for('login_route') }}"
+               style="color:var(--cyan); text-decoration:none; font-size:13px;
+                      margin-left:8px; letter-spacing:2px; text-transform:uppercase;">
+                [ LOGIN ]
+            </a>
+        </div>
+    </div>
+
+    <p style="text-align:center; color:#003300; font-size:11px; margin-top:14px; letter-spacing:2px;">
+        UNAUTHORIZED ACCESS IS PROHIBITED · ALL ACTIVITY LOGGED
+    </p>
+</div>
+{% endblock %}

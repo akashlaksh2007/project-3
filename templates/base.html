@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoKey Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #00ff41;
+            --dark-green: #00aa2a;
+            --dim-green: #003b00;
+            --black: #000000;
+            --dark: #020c02;
+            --panel: rgba(0, 20, 0, 0.85);
+            --border: #00ff41;
+            --red: #ff0033;
+            --yellow: #ffff00;
+            --cyan: #00ffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: var(--black);
+            color: var(--green);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Matrix Canvas Background ── */
+        #matrix-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.18;
+        }
+
+        /* ── Scanline overlay ── */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.08) 2px,
+                rgba(0,0,0,0.08) 4px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ── Navbar ── */
+        nav {
+            position: relative;
+            z-index: 100;
+            background: rgba(0, 10, 0, 0.95);
+            border-bottom: 1px solid var(--green);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 0 20px rgba(0,255,65,0.3);
+        }
+
+        .nav-brand {
+            font-family: 'Orbitron', monospace;
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--green);
+            text-shadow: 0 0 10px var(--green), 0 0 20px var(--green);
+            letter-spacing: 2px;
+            animation: flicker 4s infinite;
+        }
+
+        .nav-brand span { color: var(--cyan); }
+
+        .nav-links a {
+            color: var(--dark-green);
+            text-decoration: none;
+            margin-left: 22px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            padding: 5px 10px;
+        }
+
+        .nav-links a:hover {
+            color: var(--green);
+            border: 1px solid var(--green);
+            text-shadow: 0 0 8px var(--green);
+            box-shadow: 0 0 10px rgba(0,255,65,0.2);
+        }
+
+        /* ── Main container ── */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            margin: 36px auto;
+            padding: 0 20px;
+        }
+
+        /* ── Card / Panel ── */
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--green);
+            border-radius: 4px;
+            padding: 32px 36px;
+            box-shadow: 0 0 30px rgba(0,255,65,0.15), inset 0 0 30px rgba(0,255,65,0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* corner brackets */
+        .card::before, .card::after {
+            content: '';
+            position: absolute;
+            width: 16px; height: 16px;
+            border-color: var(--cyan);
+            border-style: solid;
+        }
+        .card::before { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+        .card::after  { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 18px;
+            color: var(--green);
+            text-shadow: 0 0 10px var(--green);
+            margin-bottom: 22px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1::before { content: '> '; color: var(--cyan); }
+
+        /* ── Inputs ── */
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--dark-green);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(0, 255, 65, 0.04);
+            border: 1px solid var(--dark-green);
+            color: var(--green);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 14px;
+            margin-bottom: 18px;
+            outline: none;
+            transition: all 0.3s;
+            border-radius: 2px;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 12px rgba(0,255,65,0.3);
+            background: rgba(0, 255, 65, 0.07);
+        }
+
+        input::placeholder { color: #005500; }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-block;
+            padding: 10px 22px;
+            border: 1px solid;
+            border-radius: 2px;
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 13px;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,255,65,0.1), transparent);
+            transition: left 0.4s;
+        }
+        .btn:hover::before { left: 100%; }
+
+        .btn-primary {
+            background: rgba(0,255,65,0.08);
+            border-color: var(--green);
+            color: var(--green);
+        }
+        .btn-primary:hover {
+            background: rgba(0,255,65,0.18);
+            box-shadow: 0 0 15px rgba(0,255,65,0.4);
+            text-shadow: 0 0 8px var(--green);
+        }
+
+        .btn-danger {
+            background: rgba(255,0,51,0.08);
+            border-color: var(--red);
+            color: var(--red);
+        }
+        .btn-danger:hover {
+            background: rgba(255,0,51,0.18);
+            box-shadow: 0 0 15px rgba(255,0,51,0.4);
+        }
+
+        .btn-warning {
+            background: rgba(255,255,0,0.06);
+            border-color: var(--yellow);
+            color: var(--yellow);
+        }
+        .btn-warning:hover {
+            background: rgba(255,255,0,0.14);
+            box-shadow: 0 0 15px rgba(255,255,0,0.3);
+        }
+
+        .btn-info {
+            background: rgba(0,255,255,0.06);
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+        .btn-info:hover {
+            background: rgba(0,255,255,0.14);
+            box-shadow: 0 0 15px rgba(0,255,255,0.3);
+        }
+
+        /* ── Alerts ── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 2px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            border-left: 3px solid;
+        }
+        .alert::before { margin-right: 8px; }
+        .alert-success { background: rgba(0,255,65,0.08);  border-color: var(--green);  color: var(--green);  }
+        .alert-success::before { content: '[✓]'; }
+        .alert-warning { background: rgba(255,255,0,0.06); border-color: var(--yellow); color: var(--yellow); }
+        .alert-warning::before { content: '[!]'; }
+        .alert-danger  { background: rgba(255,0,51,0.08);  border-color: var(--red);    color: var(--red);    }
+        .alert-danger::before  { content: '[✗]'; }
+        .alert-info    { background: rgba(0,255,255,0.06); border-color: var(--cyan);   color: var(--cyan);   }
+        .alert-info::before    { content: '[i]'; }
+
+        /* ── Table ── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: rgba(0,255,65,0.1);
+            color: var(--cyan);
+            padding: 12px 14px;
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 11px;
+            border-bottom: 1px solid var(--green);
+        }
+
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(0,255,65,0.1);
+            color: #88ff88;
+        }
+
+        tr:hover td { background: rgba(0,255,65,0.05); color: var(--green); }
+
+        .status-active  { color: var(--green);  text-shadow: 0 0 6px var(--green); font-weight: bold; }
+        .status-revoked { color: var(--red);    text-shadow: 0 0 6px var(--red);   font-weight: bold; }
+
+        /* ── Glitch heading animation ── */
+        @keyframes glitch {
+            0%   { text-shadow: 0 0 10px var(--green); }
+            2%   { text-shadow: -2px 0 var(--red), 2px 0 var(--cyan); transform: translate(-1px,0); }
+            4%   { text-shadow: 2px 0 var(--red), -2px 0 var(--cyan); transform: translate(1px,0); }
+            6%   { text-shadow: 0 0 10px var(--green); transform: translate(0); }
+            100% { text-shadow: 0 0 10px var(--green); }
+        }
+
+        @keyframes flicker {
+            0%, 95%, 100% { opacity: 1; }
+            96%            { opacity: 0.6; }
+            97%            { opacity: 1; }
+            98%            { opacity: 0.4; }
+            99%            { opacity: 1; }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0; }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scanline {
+            0%   { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        /* moving scanline on card */
+        .card-scan::after {
+            content: '';
+            position: absolute;
+            left: 0; top: -10%;
+            width: 100%; height: 4px;
+            background: linear-gradient(transparent, rgba(0,255,65,0.08), transparent);
+            animation: scanline 3s linear infinite;
+            pointer-events: none;
+        }
+
+        .glitch-title { animation: glitch 6s infinite; }
+        .fade-in      { animation: slideIn 0.5s ease forwards; }
+
+        /* cursor blink on inputs */
+        input:focus::after { content: '█'; animation: blink 1s infinite; }
+
+        /* terminal prompt prefix */
+        .terminal-line::before {
+            content: '$ ';
+            color: var(--cyan);
+        }
+
+        /* ── Typing cursor for brand ── */
+        .cursor {
+            display: inline-block;
+            width: 10px; height: 16px;
+            background: var(--green);
+            margin-left: 3px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Matrix rain canvas -->
+<canvas id="matrix-canvas"></canvas>
+
+<nav>
+    <span class="nav-brand">
+        🔐 <span>CRYPTO</span>KEY_MGMT
+        <span class="cursor"></span>
+    </span>
+    <div class="nav-links">
+        {% if session.get('logged_in') %}
+            <a href="{{ url_for('home') }}">~/home</a>
+            <a href="{{ url_for('generate') }}">./generate</a>
+            <a href="{{ url_for('view') }}">/view_keys</a>
+            <a href="{{ url_for('logout') }}" style="border-color:var(--red); color:var(--red);">logout [{{ session.get('username') }}]</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container fade-in">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}" style="margin-top:16px;">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</div>
+
+<!-- Matrix Rain Script -->
+<script>
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF<>{}[]|/\\;:=+-*&^%$#@!?~`';
+    const fontSize = 14;
+    const cols = Math.floor(canvas.width / fontSize);
+    const drops = Array(cols).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.font = fontSize + 'px Share Tech Mono';
+
+        for (let i = 0; i < drops.length; i++) {
+            const char = chars[Math.floor(Math.random() * chars.length)];
+
+            // Head character brighter
+            if (drops[i] * fontSize < canvas.height * 0.1) {
+                ctx.fillStyle = '#ffffff';
+            } else {
+                ctx.fillStyle = '#00ff41';
+            }
+
+            ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            drops[i]++;
+        }
+    }
+
+    setInterval(drawMatrix, 40);
+
+    window.addEventListener('resize', () => {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+
+<!-- Glitch effect on h1 tags -->
+<script>
+    document.querySelectorAll('h1').forEach(el => {
+        el.classList.add('glitch-title');
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card card-scan" style="margin-top:30px;">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+        <h1 style="margin-bottom:0; letter-spacing:4px;">KEY VAULT</h1>
+        <a href="{{ url_for('generate') }}" class="btn btn-primary" style="font-size:12px;">
+            + GENERATE NEW KEY
+        </a>
+    </div>
+
+    {% if keys %}
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>KEY NAME</th>
+                    <th>ENCRYPTED VALUE</th>
+                    <th>STATUS</th>
+                    <th>CREATED AT</th>
+                    <th>OPERATIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for key in keys %}
+                <tr style="animation: slideIn 0.3s ease {{ loop.index0 * 0.05 }}s both;">
+                    <td style="color:var(--cyan);">{{ '%03d' % key[0] }}</td>
+                    <td style="color:var(--green); letter-spacing:1px;">{{ key[1] }}</td>
+                    <td>
+                        <span style="font-size:11px; color:#447744; font-family:'Share Tech Mono',monospace;"
+                              title="{{ key[2] }}">
+                            {{ key[2][:28] }}...
+                        </span>
+                    </td>
+                    <td>
+                        {% if key[3] == 'Active' %}
+                            <span class="status-active">◉ ACTIVE</span>
+                        {% else %}
+                            <span class="status-revoked">✕ REVOKED</span>
+                        {% endif %}
+                    </td>
+                    <td style="color:#446644; font-size:12px;">{{ key[4] if key[4] else 'N/A' }}</td>
+                    <td>
+                        {% if key[3] == 'Active' %}
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <form method="POST" action="{{ url_for('revoke', key_id=key[0]) }}"
+                                  onsubmit="return confirm('REVOKE key [{{ key[1] }}]?')">
+                                <button type="submit" class="btn btn-danger"
+                                        style="font-size:11px; padding:5px 10px;">REVOKE</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('rotate', key_id=key[0]) }}"
+                                  onsubmit="return confirm('ROTATE key [{{ key[1] }}]? Old key will be revoked.')">
+                                <button type="submit" class="btn btn-warning"
+                                        style="font-size:11px; padding:5px 10px;">ROTATE</button>
+                            </form>
+                            <a href="{{ url_for('decrypt', key_id=key[0]) }}"
+                               class="btn btn-info" style="font-size:11px; padding:5px 10px;">DECRYPT</a>
+                        </div>
+                        {% else %}
+                            <span style="color:#333; font-size:11px; letter-spacing:1px;">-- NULL --</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p style="color:#003300; font-size:11px; margin-top:16px; letter-spacing:1px;">
+        {{ keys|length }} RECORD(S) FOUND IN VAULT
+    </p>
+
+    {% else %}
+        <div style="text-align:center; padding:40px 0; color:#003300;">
+            <div style="font-size:40px; margin-bottom:12px;">🔒</div>
+            <p style="letter-spacing:2px; margin-bottom:16px;">VAULT IS EMPTY. NO KEYS FOUND.</p>
+            <a href="{{ url_for('generate') }}" class="btn btn-primary">+ GENERATE FIRST KEY</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

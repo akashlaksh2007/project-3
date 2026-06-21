@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card card-scan" style="margin-top:30px; max-width:520px;">
+
+    <h1 style="letter-spacing:4px;">GENERATE KEY</h1>
+
+    {% if message %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endif %}
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <!-- Animated terminal output -->
+    <div id="terminal-box" style="display:none; background:#000; border:1px solid #002200;
+         padding:14px 16px; margin-bottom:20px; font-size:13px; color:#00aa2a;
+         border-radius:2px; min-height:80px;">
+        <div id="terminal-text"></div>
+        <span class="cursor"></span>
+    </div>
+
+    <form method="POST" id="gen-form">
+        <label for="key_name">// KEY IDENTIFIER</label>
+        <input type="text" id="key_name" name="key_name"
+               placeholder="e.g. db-master-key-01" required>
+
+        <button type="submit" class="btn btn-primary"
+                style="width:100%; padding:13px; font-size:14px; letter-spacing:4px;"
+                id="gen-btn">
+            [ GENERATE KEY ]
+        </button>
+    </form>
+
+    <div style="margin-top:16px;">
+        <a href="{{ url_for('view') }}" class="btn btn-info" style="font-size:12px;">
+            ⊞ VIEW KEYS
+        </a>
+    </div>
+</div>
+
+<script>
+    document.getElementById('gen-form').addEventListener('submit', function() {
+        const box  = document.getElementById('terminal-box');
+        const text = document.getElementById('terminal-text');
+        const btn  = document.getElementById('gen-btn');
+        const name = document.getElementById('key_name').value;
+
+        box.style.display = 'block';
+        btn.textContent = '[ GENERATING... ]';
+        btn.disabled = true;
+
+        const lines = [
+            '> Initializing key generation module...',
+            '> Loading Fernet cipher...',
+            '> Generating entropy from /dev/urandom...',
+            `> Key name: ${name}`,
+            '> Encrypting with AES-256...',
+            '> Storing to secure vault...',
+            '> Done.'
+        ];
+
+        let i = 0;
+        text.innerHTML = '';
+        function typeLine() {
+            if (i < lines.length) {
+                text.innerHTML += lines[i] + '<br>';
+                i++;
+                setTimeout(typeLine, 220);
+            }
+        }
+        typeLine();
+    });
+</script>
+{% endblock %}
